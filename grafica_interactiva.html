@@ -1,0 +1,58 @@
+import numpy as np
+import plotly.graph_objects as go
+
+t = np.linspace(0, 2, 500)
+y = -np.exp(2 * t) + 2 * np.exp(3 * t)
+z = np.sin(5*t) * y / np.linalg.norm(y)
+colors = y
+
+fig = go.Figure(data=[
+    go.Scatter3d(
+        x=t, 
+        y=y,
+        z=z,
+        mode='lines+markers',
+        line=dict(color='magenta', width=6),
+        marker=dict(size=6, color=colors, colorscale='Turbo', opacity=0.88, colorbar=dict(title='y(t) valor')),
+        name='y(t)'
+    )
+])
+
+fig.update_layout(
+    scene = dict(
+        xaxis=dict(title='t', backgroundcolor='rgb(30,30,30)', gridcolor='gray', zerolinecolor='white'),
+        yaxis=dict(title='y(t)', backgroundcolor='rgb(20,20,20)', gridcolor='gray', zerolinecolor='magenta'),
+        zaxis=dict(title='Oscilación artificial', backgroundcolor='rgb(10,10,10)', gridcolor='gray', zerolinecolor='cyan')
+    ),
+    paper_bgcolor='rgb(0,0,0)', # Fondo completamente negro fuera del área 3D
+    title='Gráfica 3D y(t) = -e^{2t} + 2e^{3t} contraste máximo',
+    showlegend=True,
+    width=1000,
+    height=700
+)
+
+# Animación con rotación de cámara
+frames = [
+    go.Frame(
+        layout=dict(
+            scene_camera_eye=dict(
+                x=2.2 * np.cos(angle),
+                y=2.2 * np.sin(angle),
+                z=1.4 + 0.1 * np.sin(angle)
+            )
+        )
+    ) for angle in np.linspace(0, 2*np.pi, 60)
+]
+
+fig.frames = frames
+
+fig.update_layout(updatemenus=[dict(
+    type="buttons",
+    buttons=[dict(label="Animar", method="animate", args=[None, {
+        "frame": {"duration":55, "redraw":True},
+        "fromcurrent":True,
+        "transition":{"duration":10}}])]
+)])
+
+fig.show()
+fig.write_html("grafica_interactiva.html")
